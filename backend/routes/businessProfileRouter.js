@@ -1,6 +1,5 @@
 import express from 'express';
 import multer from 'multer';
-import path from 'path'
 
 import { requireAuth } from '../middleware/requireAuth.js';
 import { createBusinessProfile, getMyBusinessProfile, updateBusinessProfile } from '../controllers/businessProfileController.js';
@@ -11,55 +10,32 @@ businessProfileRouter.use(requireAuth);
 
 
 // multer setup
-const storage = multer.diskStorage({
-    destination: (req, file, cb) =>{
-        cb(null,path.join(process.cwd(),"uploads"));
-    },
-    filename:(req, file, cb)=>{
-       const unique = Date.now() + "-" + Math.round(Math.random() * 1e9);
-       const ext = path.extname(file.originalname);
-       cb(null, `business-${unique}${ext}`);
-    },
-    
-});
-
+// Files are kept in memory and stored in the database as data URLs: serverless
+// hosts (Vercel) have no persistent disk, and the request body limit there is
+// ~4.5MB in total, so each image is capped at 1MB (3 images max per request).
 const upload = multer({
-    storage,
-    limits: { fileSize: 5 * 1024 * 1024 }, // 5MB, matches the UI hint
+    storage: multer.memoryStorage(),
+    limits: { fileSize: 1024 * 1024 },
     fileFilter: (req, file, cb) => {
         if (file.mimetype && file.mimetype.startsWith("image/")) return cb(null, true);
         cb(new Error("Only image files are allowed"));
     },
 });
 
-// create
-businessProfileRouter.post(
-    "/",
-    upload.fields([
-        {name: "logoName", maxCount:1},
-        {name: "stampName", maxCount:1},
-        {name: "signatureNameMeta", maxCount:1},
-        {name: "logo", maxCount:1},
-        {name: "stamp", maxCount:1},
-        {name: "signature", maxCount:1},
+const imageFields = [
+    {name: "logoName", maxCount:1},
+    {name: "stampName", maxCount:1},
+    {name: "signatureNameMeta", maxCount:1},
+    {name: "logo", maxCount:1},
+    {name: "stamp", maxCount:1},
+    {name: "signature", maxCount:1},
+];
 
-    ]),
-    createBusinessProfile
-);
+// create
+businessProfileRouter.post("/", upload.fields(imageFields), createBusinessProfile);
 
 // to update
-businessProfileRouter.put(
-    "/:id",
-    upload.fields([
-        {name: "logoName", maxCount:1},
-        {name: "stampName", maxCount:1},
-        {name: "signatureNameMeta", maxCount:1},
-        {name: "logo", maxCount:1},
-        {name: "stamp", maxCount:1},
-        {name: "signature", maxCount:1},
-    ]),
-    updateBusinessProfile
-);
+businessProfileRouter.put("/:id", upload.fields(imageFields), updateBusinessProfile);
 
 businessProfileRouter.get("/me", getMyBusinessProfile);
 

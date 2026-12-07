@@ -157,6 +157,12 @@ const BusinessProfile = () => {
   function handleLocalFilePick(kind, file) {
     if (!file) return;
 
+    // the server stores images in the database and rejects anything over 1MB
+    if (file.size > 1024 * 1024) {
+      alert("Image is too large. Please choose an image under 1MB.");
+      return;
+    }
+
     const objUrl = URL.createObjectURL(file);
 
     setFiles((prev) => ({ ...prev, [kind]: file }));
@@ -447,7 +453,7 @@ const BusinessProfile = () => {
                             Upload Logo
                           </p>
                           <p className={businessProfileStyles.uploadTextSubtitle}>
-                            PNG, JPG up to 5MB
+                            PNG, JPG up to 1MB
                           </p>
                         </div>
                         <input

@@ -1,8 +1,8 @@
 import BusinessProfile from "../models/businessProfileModel.js";
 
-const API_BASE = process.env.API_BASE_URL || "http://localhost:4000";
-
-// file to url
+// uploaded file (kept in memory) -> data URL stored in the profile
+const toDataUrl = (file) =>
+  `data:${file.mimetype};base64,${file.buffer.toString("base64")}`;
 
 function uploadedFilesToUrls(req) {
   const urls = {};
@@ -12,9 +12,9 @@ function uploadedFilesToUrls(req) {
   const stampArr = req.files.stampName || req.files.stamp || [];
   const sigArr = req.files.signatureNameMeta || req.files.signature || [];
 
-  if (logoArr[0]) urls.logoUrl = `${API_BASE}/uploads/${logoArr[0].filename}`;
-  if (stampArr[0]) urls.stampUrl = `${API_BASE}/uploads/${stampArr[0].filename}`;
-  if (sigArr[0]) urls.signatureUrl = `${API_BASE}/uploads/${sigArr[0].filename}`;
+  if (logoArr[0]) urls.logoUrl = toDataUrl(logoArr[0]);
+  if (stampArr[0]) urls.stampUrl = toDataUrl(stampArr[0]);
+  if (sigArr[0]) urls.signatureUrl = toDataUrl(sigArr[0]);
 
   return urls;
 }

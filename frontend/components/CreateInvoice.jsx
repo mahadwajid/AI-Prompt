@@ -289,6 +289,12 @@ export default function CreateInvoice() {
   /* images - keep as data URLs in the invoice object */
   function handleImageUpload(file, kind = "logo") {
     if (!file) return;
+    // images are sent inside the invoice JSON; keep it well under the ~4.5MB
+    // request limit of the hosting platform
+    if (file.size > 1024 * 1024) {
+      alert("Image is too large. Please choose an image under 1MB.");
+      return;
+    }
     const reader = new FileReader();
     reader.onload = ({ target }) => {
       const dataUrl = target?.result;
@@ -1376,7 +1382,7 @@ export default function CreateInvoice() {
                             Upload Logo
                           </p>
                           <p className={createInvoiceStyles.uploadTextSubtitle}>
-                            PNG, JPG up to 5MB
+                            PNG, JPG up to 1MB
                           </p>
                         </div>
                         <input
